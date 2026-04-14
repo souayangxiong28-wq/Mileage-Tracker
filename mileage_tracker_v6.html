@@ -1,0 +1,562 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);}
+.root{padding:1.5rem 1rem 3rem;max-width:640px;margin:0 auto;}
+.page-title{font-size:20px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px;}
+.page-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:1.5rem;}
+.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:1.5rem;}
+.stat{border-radius:var(--border-radius-lg);padding:14px 16px;}
+.stat-today{background:#EEEDFE;} .stat-month{background:#E1F5EE;} .stat-all{background:#FAEEDA;}
+.stat-label{font-size:12px;margin-bottom:4px;}
+.stat-today .stat-label{color:#534AB7;} .stat-month .stat-label{color:#0F6E56;} .stat-all .stat-label{color:#854F0B;}
+.stat-value{font-size:22px;font-weight:500;}
+.stat-today .stat-value{color:#3C3489;} .stat-month .stat-value{color:#085041;} .stat-all .stat-value{color:#633806;}
+.stat-unit{font-size:13px;font-weight:400;}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.field-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;}
+.field{display:flex;flex-direction:column;gap:4px;}
+label{font-size:12px;color:var(--color-text-secondary);}
+input,select{font-size:14px;font-family:var(--font-sans);color:var(--color-text-primary);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 10px;width:100%;outline:none;}
+input:focus,select:focus{border-color:#7F77DD;box-shadow:0 0 0 2px #EEEDFE;}
+.trip-types{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.ttype-btn{font-size:13px;padding:6px 16px;border-radius:99px;cursor:pointer;border:1.5px solid #ccc;font-family:var(--font-sans);font-weight:400;background:var(--color-background-secondary);color:var(--color-text-secondary);}
+.other-wrap{margin-top:8px;display:none;}
+.other-wrap.show{display:block;}
+.calc-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:var(--border-radius-md);background:#EEEDFE;margin-top:10px;}
+.calc-label{font-size:13px;color:#534AB7;}
+.calc-value{font-size:16px;font-weight:500;color:#3C3489;}
+.btn-primary{width:100%;padding:10px;font-size:14px;font-family:var(--font-sans);color:#3C3489;background:#EEEDFE;border:0.5px solid #AFA9EC;border-radius:var(--border-radius-md);cursor:pointer;margin-top:10px;font-weight:500;}
+.btn-primary:hover{background:#CECBF6;} .btn-primary:active{transform:scale(0.98);}
+.btn-secondary{padding:8px 14px;font-size:13px;font-family:var(--font-sans);color:var(--color-text-secondary);background:transparent;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;}
+.btn-secondary:hover{background:var(--color-background-secondary);}
+.log-empty{font-size:13px;color:var(--color-text-secondary);padding:1.5rem 0;text-align:center;}
+.log-del{background:none;border:none;cursor:pointer;color:var(--color-text-secondary);font-size:14px;padding:3px 6px;opacity:0.4;flex-shrink:0;border-radius:var(--border-radius-md);}
+.log-del:hover{opacity:1;background:var(--color-background-secondary);}
+.log-edit{background:none;border:none;cursor:pointer;font-size:11px;padding:3px 8px;opacity:0.6;flex-shrink:0;border-radius:var(--border-radius-md);color:#534AB7;font-family:var(--font-sans);}
+.log-edit:hover{opacity:1;background:#EEEDFE;}
+.export-btn{font-size:13px;padding:7px 14px;color:#534AB7;background:#EEEDFE;border:0.5px solid #AFA9EC;border-radius:var(--border-radius-md);cursor:pointer;font-family:var(--font-sans);}
+.export-btn:hover{background:#CECBF6;}
+.tabs{display:flex;gap:4px;margin-bottom:1.25rem;flex-wrap:wrap;}
+.tab{font-size:13px;padding:7px 14px;border-radius:99px;cursor:pointer;border:0.5px solid transparent;color:var(--color-text-secondary);background:transparent;font-family:var(--font-sans);}
+.tab.active{background:#EEEDFE;color:#3C3489;border-color:#AFA9EC;}
+.tab:hover:not(.active){color:var(--color-text-primary);background:var(--color-background-secondary);}
+.card-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px;}
+.header-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;}
+.vehicle-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;}
+.vswatch{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;}
+.vbtn{font-size:12px;padding:4px 10px;border-radius:var(--border-radius-md);cursor:pointer;font-family:var(--font-sans);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);}
+.vbtn:hover{background:var(--color-background-secondary);}
+.vbtn-del{color:#A32D2D;border-color:#F09595;}
+.vbtn-del:hover{background:#FCEBEB;}
+.add-vehicle-form{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:14px;margin-top:4px;}
+.color-swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+.swatch{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;}
+.swatch.selected{border-color:var(--color-text-primary);}
+.form-btns{display:flex;gap:8px;margin-top:12px;}
+.form-btns button{flex:1;padding:8px;font-size:13px;font-family:var(--font-sans);border-radius:var(--border-radius-md);cursor:pointer;}
+.btn-save{background:#EEEDFE;color:#3C3489;border:0.5px solid #AFA9EC;font-weight:500;}
+.btn-save:hover{background:#CECBF6;}
+.btn-cancel{background:transparent;color:var(--color-text-secondary);border:0.5px solid var(--color-border-secondary);}
+.btn-cancel:hover{background:var(--color-background-secondary);}
+.show-add-btn{width:100%;padding:9px;font-size:13px;font-family:var(--font-sans);color:#3C3489;background:#EEEDFE;border:0.5px solid #AFA9EC;border-radius:var(--border-radius-md);cursor:pointer;margin-top:4px;}
+.show-add-btn:hover{background:#CECBF6;}
+.empty-vehicles{font-size:13px;color:var(--color-text-secondary);padding:1rem 0;text-align:center;}
+.ded-hero{background:#EEEDFE;border-radius:var(--border-radius-lg);padding:20px;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.ded-amount{font-size:36px;font-weight:500;color:#3C3489;}
+.ded-sub{font-size:13px;color:#534AB7;margin-top:2px;}
+.ded-rate{font-size:14px;font-weight:500;color:#3C3489;}
+.ded-rate-sub{font-size:12px;color:#534AB7;margin-top:2px;}
+.ded-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:1rem;}
+.ded-card{border-radius:var(--border-radius-lg);padding:14px 16px;}
+.dc-g{background:#E1F5EE;} .dc-a{background:#FAEEDA;} .dc-p{background:#FBEAF0;} .dc-b{background:#E6F1FB;}
+.dc-label{font-size:12px;margin-bottom:4px;}
+.dc-g .dc-label{color:#0F6E56;} .dc-a .dc-label{color:#854F0B;} .dc-p .dc-label{color:#993556;} .dc-b .dc-label{color:#185FA5;}
+.dc-value{font-size:20px;font-weight:500;}
+.dc-g .dc-value{color:#085041;} .dc-a .dc-value{color:#633806;} .dc-p .dc-value{color:#72243E;} .dc-b .dc-value{color:#0C447C;}
+.dc-sub{font-size:11px;margin-top:2px;}
+.dc-g .dc-sub{color:#0F6E56;} .dc-a .dc-sub{color:#854F0B;} .dc-p .dc-sub{color:#993556;} .dc-b .dc-sub{color:#185FA5;}
+.year-tabs{display:flex;gap:6px;margin-bottom:12px;}
+.year-tab{font-size:12px;padding:4px 12px;border-radius:99px;cursor:pointer;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);font-family:var(--font-sans);}
+.year-tab.active{background:#3C3489;color:#fff;border-color:#3C3489;}
+.breakdown-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.breakdown-row:last-child{border-bottom:none;}
+.month-bar-wrap{margin-bottom:6px;}
+.month-bar-label{display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary);margin-bottom:3px;}
+.month-bar-track{height:6px;background:var(--color-background-secondary);border-radius:99px;overflow:hidden;}
+.month-bar-fill{height:6px;background:#7F77DD;border-radius:99px;}
+.rate-badge{display:inline-flex;font-size:11px;padding:2px 8px;border-radius:99px;background:#E1F5EE;color:#085041;}
+.disclaimer{font-size:11px;color:var(--color-text-secondary);background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;line-height:1.5;margin-top:4px;}
+.edit-banner{background:#FAEEDA;border-radius:var(--border-radius-md);padding:8px 12px;font-size:12px;color:#633806;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+</style>
+
+<h2 class="sr-only">Work mileage tracker with trip editing and IRS deduction estimates</h2>
+
+<div class="root">
+  <div class="header-row">
+    <div><div class="page-title">Mileage tracker</div><div class="page-sub" id="today-label"></div></div>
+    <button class="export-btn" onclick="exportCSV()">Export CSV</button>
+  </div>
+
+  <div class="summary-grid">
+    <div class="stat stat-today"><div class="stat-label">Today</div><div class="stat-value" id="stat-today">0 <span class="stat-unit">mi</span></div></div>
+    <div class="stat stat-month"><div class="stat-label">This month</div><div class="stat-value" id="stat-month">0 <span class="stat-unit">mi</span></div></div>
+    <div class="stat stat-all"><div class="stat-label">All time</div><div class="stat-value" id="stat-all">0 <span class="stat-unit">mi</span></div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('log')">Log trip</button>
+    <button class="tab" onclick="switchTab('vehicles')">Vehicles</button>
+    <button class="tab" onclick="switchTab('deductions')">Deductions</button>
+  </div>
+
+  <div id="tab-log">
+    <div class="card" id="trip-form-card">
+      <div id="edit-banner" class="edit-banner" style="display:none;">
+        <span>Editing a logged trip</span>
+        <button class="btn-secondary" style="font-size:11px;padding:2px 8px;" onclick="cancelEdit()">Cancel</button>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Date</label><input type="date" id="f-date"></div>
+        <div class="field"><label>Vehicle</label><select id="f-vehicle"></select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Start odometer (mi)</label><input type="number" id="f-start" placeholder="0" min="0" oninput="calcMiles()"></div>
+        <div class="field"><label>End odometer (mi)</label><input type="number" id="f-end" placeholder="0" min="0" oninput="calcMiles()"></div>
+      </div>
+      <div class="field"><label>Purpose / destination</label><input type="text" id="f-purpose" placeholder="e.g. Client visit — Acme Corp"></div>
+      <div style="margin-top:10px;">
+        <label>Trip type</label>
+        <div class="trip-types" id="trip-type-btns"></div>
+        <div class="other-wrap" id="other-wrap">
+          <input type="text" id="f-other-type" placeholder="Describe the trip type…">
+        </div>
+      </div>
+      <div class="calc-row">
+        <span class="calc-label">Trip miles</span>
+        <span class="calc-value" id="trip-calc">— mi</span>
+      </div>
+      <button class="btn-primary" id="submit-btn" onclick="submitTrip()">+ Add trip</button>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);">Trip log</div>
+        <select style="font-size:13px;padding:5px 8px;max-width:180px;" id="filter-vehicle" onchange="renderLog()"><option value="">All vehicles</option></select>
+      </div>
+      <div id="log-list"></div>
+    </div>
+  </div>
+
+  <div id="tab-vehicles" style="display:none;">
+    <div class="card">
+      <div class="card-title">Your vehicles</div>
+      <div id="vehicle-list"></div>
+      <div id="add-vehicle-form" style="display:none;">
+        <div class="add-vehicle-form">
+          <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px;" id="form-mode-title">Add vehicle</div>
+          <div class="field-row-3">
+            <div class="field"><label>Year</label><input type="number" id="v-year" placeholder="2022" min="1900" max="2030"></div>
+            <div class="field"><label>Make</label><input type="text" id="v-make" placeholder="Toyota"></div>
+            <div class="field"><label>Model</label><input type="text" id="v-model" placeholder="Camry"></div>
+          </div>
+          <div class="field" style="margin-bottom:10px;"><label>Nickname (optional)</label><input type="text" id="v-nick" placeholder="e.g. Work truck"></div>
+          <div><label>Color</label><div class="color-swatches" id="color-swatches"></div></div>
+          <div class="form-btns">
+            <button class="btn-cancel" onclick="hideVehicleForm()">Cancel</button>
+            <button class="btn-save" onclick="saveVehicle()">Save vehicle</button>
+          </div>
+        </div>
+      </div>
+      <button class="show-add-btn" id="show-add-btn" onclick="showVehicleForm()">+ Add vehicle</button>
+    </div>
+  </div>
+
+  <div id="tab-deductions" style="display:none;">
+    <div class="ded-hero">
+      <div>
+        <div style="font-size:12px;color:#534AB7;margin-bottom:4px;" id="ded-year-label">2026 estimated deduction</div>
+        <div class="ded-amount" id="ded-main">$0.00</div>
+        <div class="ded-sub" id="ded-miles-used">Based on 0 miles</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="ded-rate" id="ded-rate-display">72.5¢/mi</div>
+        <div class="ded-rate-sub">IRS business rate</div>
+        <div style="margin-top:6px;" class="rate-badge">Current year</div>
+      </div>
+    </div>
+    <div class="year-tabs" id="year-tabs"></div>
+    <div class="ded-grid">
+      <div class="ded-card dc-g"><div class="dc-label">This month</div><div class="dc-value" id="ded-month">$0</div><div class="dc-sub" id="ded-month-mi">0 miles</div></div>
+      <div class="ded-card dc-a"><div class="dc-label">YTD deduction</div><div class="dc-value" id="ded-ytd">$0</div><div class="dc-sub" id="ded-ytd-mi">0 miles</div></div>
+      <div class="ded-card dc-p"><div class="dc-label">Avg per trip</div><div class="dc-value" id="ded-avg">$0</div><div class="dc-sub" id="ded-avg-mi">0 trips</div></div>
+      <div class="ded-card dc-b"><div class="dc-label">Projected (full year)</div><div class="dc-value" id="ded-projected">$0</div><div class="dc-sub" id="ded-proj-sub">Estimated</div></div>
+    </div>
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-title" style="margin-bottom:10px;">Monthly breakdown</div>
+      <div id="month-bars"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:10px;">By vehicle</div>
+      <div id="ded-by-vehicle"></div>
+    </div>
+    <div class="disclaimer">Estimates use the IRS standard mileage rate for business use. Rates: 72.5¢/mi (2026), 70¢/mi (2025), 67¢/mi (2024). This is not tax advice — consult a tax professional for your specific situation.</div>
+  </div>
+</div>
+
+<script>
+const PALETTE      = ['#7F77DD','#1D9E75','#D85A30','#D4537E','#378ADD','#639922','#BA7517','#888780','#E24B4A','#5DCAA5'];
+const PALETTE_BG   = ['#EEEDFE','#E1F5EE','#FAECE7','#FBEAF0','#E6F1FB','#EAF3DE','#FAEEDA','#F1EFE8','#FCEBEB','#E1F5EE'];
+const PALETTE_TEXT = ['#3C3489','#085041','#712B13','#72243E','#0C447C','#27500A','#633806','#444441','#791F1F','#085041'];
+const IRS_RATES    = {2026:0.725,2025:0.70,2024:0.67,2023:0.655,2022:0.585};
+const MONTHS       = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const TYPES = [
+  {key:'Client',   label:'Client',    bg:'#3C3489', border:'#3C3489'},
+  {key:'Delivery', label:'Delivery',  bg:'#085041', border:'#085041'},
+  {key:'Site',     label:'Site visit',bg:'#633806', border:'#633806'},
+  {key:'Other',    label:'Other',     bg:'#72243E', border:'#72243E'},
+];
+
+let selectedType = 'Client';
+let editingTripId = null;
+let editingVehicleId = null;
+let selectedVehicleColor = PALETTE[0];
+let dedYear = new Date().getFullYear();
+
+let state = JSON.parse(localStorage.getItem('mileage_v6')||'null') || {
+  vehicles:[
+    {id:1,year:2021,make:'Toyota',model:'Camry',  nick:'Personal car',color:'#7F77DD'},
+    {id:2,year:2020,make:'Ford',  model:'Transit', nick:'Company van', color:'#1D9E75'}
+  ],
+  trips:[]
+};
+
+function save(){try{localStorage.setItem('mileage_v6',JSON.stringify(state));}catch(e){}}
+function today(){return new Date().toISOString().slice(0,10);}
+function fmtDate(d){const[y,m,day]=d.split('-');return MONTHS[+m-1]+' '+(+day)+', '+y;}
+function fmt$(n){return '$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function fmt$k(n){return n>=1000?'$'+(n/1000).toFixed(1)+'k':'$'+Math.round(n);}
+function vLabel(v){return v.nick||(v.year+' '+v.make+' '+v.model);}
+function vColorBg(c){const i=PALETTE.indexOf(c);return i>=0?PALETTE_BG[i]:'#F1EFE8';}
+function vColorText(c){const i=PALETTE.indexOf(c);return i>=0?PALETTE_TEXT[i]:'#444441';}
+function vById(id){return state.vehicles.find(v=>v.id===id);}
+
+function buildTypeBtns(){
+  const container = document.getElementById('trip-type-btns');
+  container.innerHTML = '';
+  TYPES.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'ttype-btn';
+    btn.textContent = t.label;
+    btn.dataset.key = t.key;
+    btn.onclick = () => selectType(t.key);
+    container.appendChild(btn);
+  });
+  applyTypeStyles();
+}
+
+function applyTypeStyles(){
+  const btns = document.querySelectorAll('.ttype-btn');
+  btns.forEach(btn => {
+    const t = TYPES.find(t => t.key === btn.dataset.key);
+    if(!t) return;
+    if(btn.dataset.key === selectedType){
+      btn.style.background = t.bg;
+      btn.style.borderColor = t.border;
+      btn.style.color = '#ffffff';
+      btn.style.fontWeight = '500';
+    } else {
+      btn.style.background = 'var(--color-background-secondary)';
+      btn.style.borderColor = '#cccccc';
+      btn.style.color = 'var(--color-text-secondary)';
+      btn.style.fontWeight = '400';
+    }
+  });
+  const wrap = document.getElementById('other-wrap');
+  if(selectedType === 'Other'){
+    wrap.classList.add('show');
+    document.getElementById('f-other-type').focus();
+  } else {
+    wrap.classList.remove('show');
+  }
+}
+
+function selectType(key){
+  selectedType = key;
+  applyTypeStyles();
+}
+
+function calcMiles(){
+  const s=+document.getElementById('f-start').value, e=+document.getElementById('f-end').value;
+  document.getElementById('trip-calc').textContent=(s&&e&&e>s)?(e-s).toFixed(1)+' mi':'— mi';
+}
+
+function submitTrip(){
+  const date=document.getElementById('f-date').value;
+  const vid=+document.getElementById('f-vehicle').value;
+  const start=+document.getElementById('f-start').value;
+  const end=+document.getElementById('f-end').value;
+  const purpose=document.getElementById('f-purpose').value.trim();
+  const otherLabel=document.getElementById('f-other-type').value.trim();
+  if(!date||!vid||!start||!end||end<=start){alert('Please fill in date, vehicle, and valid odometer readings.');return;}
+  if(selectedType==='Other'&&!otherLabel){alert('Please describe the trip type.');return;}
+  const typeLabel = selectedType==='Other' ? otherLabel : TYPES.find(t=>t.key===selectedType).label;
+
+  if(editingTripId){
+    const trip = state.trips.find(t=>t.id===editingTripId);
+    if(trip){Object.assign(trip,{date,vid,start,end,miles:+(end-start).toFixed(1),purpose:purpose||'Work trip',type:selectedType,typeLabel});}
+    editingTripId = null;
+  } else {
+    state.trips.push({id:Date.now(),date,vid,start,end,miles:+(end-start).toFixed(1),purpose:purpose||'Work trip',type:selectedType,typeLabel});
+  }
+  save();
+  clearTripForm();
+  renderAll();
+}
+
+function clearTripForm(){
+  document.getElementById('f-start').value='';
+  document.getElementById('f-end').value='';
+  document.getElementById('f-purpose').value='';
+  document.getElementById('f-other-type').value='';
+  document.getElementById('trip-calc').textContent='— mi';
+  document.getElementById('edit-banner').style.display='none';
+  document.getElementById('submit-btn').textContent='+ Add trip';
+  editingTripId=null;
+  selectedType='Client';
+  applyTypeStyles();
+}
+
+function editTrip(id){
+  const t=state.trips.find(t=>t.id===id);
+  if(!t) return;
+  switchTab('log');
+  editingTripId = id;
+  document.getElementById('f-date').value=t.date;
+  document.getElementById('f-vehicle').value=t.vid;
+  document.getElementById('f-start').value=t.start;
+  document.getElementById('f-end').value=t.end;
+  document.getElementById('f-purpose').value=t.purpose;
+  selectedType=t.type||'Client';
+  if(t.type==='Other') document.getElementById('f-other-type').value=t.typeLabel||'';
+  applyTypeStyles();
+  calcMiles();
+  document.getElementById('edit-banner').style.display='flex';
+  document.getElementById('submit-btn').textContent='Save changes';
+  document.getElementById('trip-form-card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function cancelEdit(){
+  clearTripForm();
+}
+
+function deleteTrip(id){state.trips=state.trips.filter(t=>t.id!==id);save();renderAll();}
+
+function renderColorPicker(sel){
+  document.getElementById('color-swatches').innerHTML=PALETTE.map(c=>
+    `<div class="swatch${c===sel?' selected':''}" style="background:${c};" onclick="pickVehicleColor('${c}')"></div>`
+  ).join('');
+}
+function pickVehicleColor(c){selectedVehicleColor=c;renderColorPicker(c);}
+
+function showVehicleForm(id){
+  editingVehicleId=id||null;
+  const v=id?vById(id):null;
+  document.getElementById('form-mode-title').textContent=id?'Edit vehicle':'Add vehicle';
+  document.getElementById('v-year').value=v?v.year:'';
+  document.getElementById('v-make').value=v?v.make:'';
+  document.getElementById('v-model').value=v?v.model:'';
+  document.getElementById('v-nick').value=v?(v.nick||''):'';
+  selectedVehicleColor=v?v.color:PALETTE[state.vehicles.length%PALETTE.length];
+  renderColorPicker(selectedVehicleColor);
+  document.getElementById('add-vehicle-form').style.display='';
+  document.getElementById('show-add-btn').style.display='none';
+}
+function hideVehicleForm(){editingVehicleId=null;document.getElementById('add-vehicle-form').style.display='none';document.getElementById('show-add-btn').style.display='';}
+
+function saveVehicle(){
+  const year=+document.getElementById('v-year').value;
+  const make=document.getElementById('v-make').value.trim();
+  const model=document.getElementById('v-model').value.trim();
+  const nick=document.getElementById('v-nick').value.trim();
+  if(!year||!make||!model){alert('Please enter year, make, and model.');return;}
+  if(editingVehicleId){const v=vById(editingVehicleId);if(v){v.year=year;v.make=make;v.model=model;v.nick=nick;v.color=selectedVehicleColor;}}
+  else{state.vehicles.push({id:Date.now(),year,make,model,nick,color:selectedVehicleColor});}
+  save();hideVehicleForm();renderAll();
+}
+
+function deleteVehicle(id){
+  if(state.trips.some(t=>t.vid===id)){if(!confirm('This vehicle has logged trips. Delete anyway?'))return;}
+  state.vehicles=state.vehicles.filter(v=>v.id!==id);
+  state.trips=state.trips.filter(t=>t.vid!==id);
+  save();renderAll();
+}
+
+function renderVehicles(){
+  const list=document.getElementById('vehicle-list');
+  if(!state.vehicles.length){list.innerHTML='<div class="empty-vehicles">No vehicles yet — add one below</div>';}
+  else{
+    list.innerHTML=state.vehicles.map(v=>{
+      const bg=vColorBg(v.color),tc=vColorText(v.color);
+      const sub=v.nick?v.year+' '+v.make+' '+v.model:'';
+      return `<div class="vehicle-card">
+        <div class="vswatch" style="background:${bg};color:${tc};">${(v.make[0]||'')+(v.model[0]||'')}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);">${vLabel(v)}</div>
+          ${sub?`<div style="font-size:12px;color:var(--color-text-secondary);margin-top:1px;">${sub}</div>`:''}
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button class="vbtn" onclick="showVehicleForm(${v.id})">Edit</button>
+          <button class="vbtn vbtn-del" onclick="deleteVehicle(${v.id})">Remove</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  const sel=document.getElementById('f-vehicle');
+  const cur=+sel.value;
+  sel.innerHTML=state.vehicles.map(v=>`<option value="${v.id}">${vLabel(v)}</option>`).join('');
+  if(state.vehicles.find(v=>v.id===cur))sel.value=cur;
+  const fsel=document.getElementById('filter-vehicle');
+  const curF=+fsel.value;
+  fsel.innerHTML='<option value="">All vehicles</option>'+state.vehicles.map(v=>`<option value="${v.id}">${vLabel(v)}</option>`).join('');
+  if(curF)fsel.value=curF;
+}
+
+function renderStats(){
+  const ts=today(),cm=ts.slice(0,7);
+  let td=0,mo=0,all=0;
+  for(const t of state.trips){all+=t.miles;if(t.date.slice(0,7)===cm)mo+=t.miles;if(t.date===ts)td+=t.miles;}
+  document.getElementById('stat-today').innerHTML=td.toFixed(1)+' <span class="stat-unit">mi</span>';
+  document.getElementById('stat-month').innerHTML=mo.toFixed(1)+' <span class="stat-unit">mi</span>';
+  document.getElementById('stat-all').innerHTML=all.toFixed(1)+' <span class="stat-unit">mi</span>';
+}
+
+function pillStyle(typeKey){
+  const map={Client:'background:#EEEDFE;color:#534AB7;',Delivery:'background:#E1F5EE;color:#0F6E56;',Site:'background:#FAEEDA;color:#854F0B;',Other:'background:#FBEAF0;color:#993556;'};
+  return map[typeKey]||'background:#F1EFE8;color:#444441;';
+}
+
+function renderLog(){
+  const filterV=+document.getElementById('filter-vehicle').value||null;
+  const trips=[...state.trips].filter(t=>!filterV||t.vid===filterV).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  const el=document.getElementById('log-list');
+  if(!trips.length){el.innerHTML='<div class="log-empty">No trips logged yet</div>';return;}
+  const byDate={};
+  for(const t of trips){if(!byDate[t.date])byDate[t.date]=[];byDate[t.date].push(t);}
+  el.innerHTML=Object.entries(byDate).map(([date,ts])=>{
+    const dayTotal=ts.reduce((s,t)=>s+t.miles,0);
+    const items=ts.map(t=>{
+      const v=vById(t.vid);
+      const color=v?v.color:'#888780';
+      const vlabel=v?vLabel(v):'Unknown';
+      const displayLabel=t.typeLabel||(t.type==='Site'?'Site visit':t.type)||'Other';
+      return `<div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-left:3px solid ${color};border-radius:var(--border-radius-md);padding:10px 14px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.purpose}</div>
+          <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:${color};display:inline-block;"></span>${vlabel}</span>
+            <span>·</span><span>${t.start.toLocaleString()} → ${t.end.toLocaleString()}</span>
+            <span style="font-size:11px;padding:1px 7px;border-radius:99px;${pillStyle(t.type)}">${displayLabel}</span>
+          </div>
+        </div>
+        <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);flex-shrink:0;">${t.miles.toFixed(1)} mi</div>
+        <button class="log-edit" onclick="editTrip(${t.id})">Edit</button>
+        <button class="log-del" onclick="deleteTrip(${t.id})">✕</button>
+      </div>`;
+    }).join('');
+    return `<div style="margin-bottom:1rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:12px;color:var(--color-text-secondary);font-weight:500;">${fmtDate(date)}</span>
+        <span style="font-size:12px;background:#E1F5EE;color:#085041;padding:2px 8px;border-radius:99px;">${dayTotal.toFixed(1)} mi</span>
+      </div>${items}
+    </div>`;
+  }).join('');
+}
+
+function renderDeductions(){
+  const rate=IRS_RATES[dedYear]||0.725,yearStr=String(dedYear);
+  const curMonth=new Date().toISOString().slice(0,7);
+  const nowYear=new Date().getFullYear(),nowMonth=new Date().getMonth();
+  const yearTrips=state.trips.filter(t=>t.date.startsWith(yearStr));
+  const totalMiles=yearTrips.reduce((s,t)=>s+t.miles,0);
+  const totalDed=totalMiles*rate;
+  const monthMiles=state.trips.filter(t=>t.date.slice(0,7)===curMonth).reduce((s,t)=>s+t.miles,0);
+  const ytdMiles=state.trips.filter(t=>t.date.startsWith(String(nowYear))).reduce((s,t)=>s+t.miles,0);
+  const tripCount=yearTrips.length;
+  const avgDed=tripCount?(totalDed/tripCount):0;
+  const monthsPassed=dedYear===nowYear?(nowMonth+1):12;
+  const projected=monthsPassed>0?(totalDed/monthsPassed)*12:0;
+  document.getElementById('ded-year-label').textContent=dedYear+' estimated deduction';
+  document.getElementById('ded-main').textContent=fmt$(totalDed);
+  document.getElementById('ded-miles-used').textContent='Based on '+totalMiles.toFixed(1)+' miles';
+  document.getElementById('ded-rate-display').textContent=(rate*100).toFixed(1)+'¢/mi';
+  document.getElementById('ded-month').textContent=fmt$k(monthMiles*rate);
+  document.getElementById('ded-month-mi').textContent=monthMiles.toFixed(1)+' miles';
+  document.getElementById('ded-ytd').textContent=fmt$k(ytdMiles*(IRS_RATES[nowYear]||0.725));
+  document.getElementById('ded-ytd-mi').textContent=ytdMiles.toFixed(1)+' miles';
+  document.getElementById('ded-avg').textContent=fmt$k(avgDed);
+  document.getElementById('ded-avg-mi').textContent=tripCount+' trip'+(tripCount===1?'':'s');
+  document.getElementById('ded-projected').textContent=fmt$k(projected);
+  document.getElementById('ded-proj-sub').textContent=dedYear===nowYear?'At current pace':'Full year';
+  const availYears=[...new Set(state.trips.map(t=>+t.date.slice(0,4)))].sort((a,b)=>b-a);
+  if(!availYears.includes(nowYear))availYears.unshift(nowYear);
+  document.getElementById('year-tabs').innerHTML=availYears.map(y=>`<button class="year-tab${y===dedYear?' active':''}" onclick="setDedYear(${y})">${y}</button>`).join('');
+  const monthData=Array.from({length:12},(_,i)=>{
+    const key=yearStr+'-'+String(i+1).padStart(2,'0');
+    const mi=yearTrips.filter(t=>t.date.slice(0,7)===key).reduce((s,t)=>s+t.miles,0);
+    return{month:MONTHS[i],ded:mi*rate};
+  });
+  const maxDed=Math.max(...monthData.map(m=>m.ded),1);
+  document.getElementById('month-bars').innerHTML=monthData.map(m=>`
+    <div class="month-bar-wrap">
+      <div class="month-bar-label"><span>${m.month}</span><span style="color:var(--color-text-primary);font-weight:500;">${m.ded>0?fmt$(m.ded):'—'}</span></div>
+      <div class="month-bar-track"><div class="month-bar-fill" style="width:${(m.ded/maxDed*100).toFixed(1)}%;"></div></div>
+    </div>`).join('');
+  const vData=state.vehicles.map(v=>{
+    const vt=yearTrips.filter(t=>t.vid===v.id);
+    const mi=vt.reduce((s,t)=>s+t.miles,0);
+    return{v,mi,ded:mi*rate,trips:vt.length};
+  }).filter(x=>x.mi>0).sort((a,b)=>b.mi-a.mi);
+  document.getElementById('ded-by-vehicle').innerHTML=vData.length
+    ?vData.map(({v,mi,ded,trips})=>`
+      <div class="breakdown-row">
+        <div>
+          <div style="font-size:13px;color:var(--color-text-primary);display:flex;align-items:center;gap:6px;">
+            <span style="width:8px;height:8px;border-radius:50%;background:${v.color};display:inline-block;flex-shrink:0;"></span>${vLabel(v)}
+          </div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:1px;">${trips} trip${trips===1?'':'s'} · ${mi.toFixed(1)} mi @ ${(rate*100).toFixed(1)}¢</div>
+        </div>
+        <div style="text-align:right;"><div style="font-size:14px;font-weight:500;color:#3C3489;">${fmt$(ded)}</div></div>
+      </div>`).join('')
+    :'<div class="log-empty">No trips logged for this year</div>';
+}
+
+function setDedYear(y){dedYear=y;renderDeductions();}
+
+function renderAll(){renderVehicles();renderStats();renderLog();renderDeductions();}
+
+function switchTab(tab){
+  ['log','vehicles','deductions'].forEach(t=>{document.getElementById('tab-'+t).style.display=t===tab?'':'none';});
+  document.querySelectorAll('.tab').forEach((el,i)=>{el.classList.toggle('active',['log','vehicles','deductions'][i]===tab);});
+  if(tab==='deductions')renderDeductions();
+}
+
+function exportCSV(){
+  if(!state.trips.length){alert('No trips to export yet.');return;}
+  const rows=[['Date','Vehicle','Year','Make','Model','Purpose','Type','Start (mi)','End (mi)','Miles','Est. Deduction ($)']];
+  for(const t of [...state.trips].sort((a,b)=>a.date.localeCompare(b.date))){
+    const v=vById(t.vid),yr=+t.date.slice(0,4),rate=IRS_RATES[yr]||0.725;
+    const displayLabel=t.typeLabel||(t.type==='Site'?'Site visit':t.type);
+    rows.push([t.date,v?vLabel(v):'',v?v.year:'',v?v.make:'',v?v.model:'',t.purpose,displayLabel,t.start,t.end,t.miles.toFixed(1),(t.miles*rate).toFixed(2)]);
+  }
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='mileage_log.csv';a.click();
+}
+
+document.getElementById('f-date').value=today();
+document.getElementById('today-label').textContent=fmtDate(today());
+buildTypeBtns();
+renderAll();
+</script>
